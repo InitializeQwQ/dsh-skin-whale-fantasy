@@ -77,6 +77,9 @@ export function apply(ctx: Context): void {
     layer.setAttribute('aria-hidden', 'true')
     layer.style.cssText =
       'position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;will-change:transform;'
+    // DSH marks body-level overlays no-drag on macOS. The video layer is
+    // decorative and must leave the native title-bar drag regions intact.
+    layer.style.setProperty('-webkit-app-region', 'initial')
 
     const video = document.createElement('video')
     video.autoplay = true
