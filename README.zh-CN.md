@@ -1,6 +1,5 @@
 # dsh-skin-whale-fantasy
 
-[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-web-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
@@ -8,6 +7,8 @@
 [English](README.md) | 中文
 
 把 **鲸鱼娘 · 未至之境（Whale Girl · The Unreached）** 皮肤做成独立 DeepSeek Harness（dsh）插件：启用即应用，禁用即无残留还原。没有皮肤中心、没有设置项、没有皮肤列表——只有主题本身。
+
+这个 [fork](https://github.com/InitializeQwQ/dsh-skin-whale-fantasy) 让聊天记录在输入框上沿停止显示，输入框仍能透出鲸鱼背景。基于[原独立插件](https://github.com/jiangwangyang/dsh-skin-whale-fantasy)。
 
 ![hero](docs/screenshots/whale-fantasy.jpg)
 
@@ -23,19 +24,25 @@
 
 本插件为纯浏览器侧呈现，无任何 Host 侧服务依赖。
 
-要求 dsh ≥ 0.1.7-rc.1。
+要求 dsh ≥ 0.1.7-rc.1。插件管理器目前需要用完整仓库地址安装此 fork。把下面的地址粘贴到安装输入框，安装后启用插件。包名 `dsh-skin-whale-fantasy` 用于识别已安装的插件。
+
+`https://github.com/InitializeQwQ/dsh-skin-whale-fantasy`
+
+使用命令行安装时，请选择当前 DSH 实例使用的配置。
 
 ```bash
-dsh plugin --profile web add github:jiangwangyang/dsh-skin-whale-fantasy
-```
+# 桌面版
+dsh plugin --profile desktop add github:InitializeQwQ/dsh-skin-whale-fantasy
 
-或在 dsh 插件管理器中安装包 `dsh-skin-whale-fantasy`。
+# 网页版
+dsh plugin --profile web add github:InitializeQwQ/dsh-skin-whale-fantasy
+```
 
 ## 使用
 
 没有设置开关：插件启用即应用皮肤。
 
-- **关闭**：禁用或卸载插件（`dsh plugin --profile web remove dsh-skin-whale-fantasy`），样式表、盖章、背景层（含压暗层）与 body 透明化全部撤除，默认外观原样恢复
+- **关闭**：禁用或卸载插件（桌面版示例 `dsh plugin --profile desktop remove dsh-skin-whale-fantasy`），样式表、盖章、背景层（含压暗层）与 body 透明化全部撤除，默认外观原样恢复
 - **外观设置**：**暗色专用**皮肤（原作者设计）——系统在亮色模式下也渲染同一套暗色调色板
 - **与皮肤中心互斥**（`@linxin666/dsh-client-ui-skin-center`）：两者都会盖 `data-dsh-skin` 章并占用背景层，二选一使用
 

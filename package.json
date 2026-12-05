@@ -28,6 +28,11 @@
     "watch": "tsdown --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "homepage": "https://github.com/InitializeQwQ/dsh-skin-whale-fantasy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/InitializeQwQ/dsh-skin-whale-fantasy.git"
+  },
   "license": "CC-BY-NC-SA-4.0",
   "peerDependencies": {
     "@deepseek-ai/dsh": ">=0.1.7-rc.1"

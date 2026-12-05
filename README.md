@@ -1,6 +1,5 @@
 # dsh-skin-whale-fantasy
 
-[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-web-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
@@ -8,6 +7,8 @@
 English | [中文](README.zh-CN.md)
 
 The **Whale Girl · The Unreached (鲸鱼娘 · 未至之境)** skin as a standalone DeepSeek Harness (dsh) plugin: enable the plugin and the skin is on, disable it and the stock look returns without residue. No skin center, no settings, no skin list — just the theme.
+
+This [fork](https://github.com/InitializeQwQ/dsh-skin-whale-fantasy) keeps scrolling messages above the composer, so the whale background stays visible through it. Based on the [original standalone plugin](https://github.com/jiangwangyang/dsh-skin-whale-fantasy).
 
 ![hero](docs/screenshots/whale-fantasy.jpg)
 
@@ -23,19 +24,25 @@ The **Whale Girl · The Unreached (鲸鱼娘 · 未至之境)** skin as a standa
 
 The skin is purely browser-side and has no host-side service dependencies.
 
-Requires dsh ≥ 0.1.7-rc.1.
+Requires dsh ≥ 0.1.7-rc.1. The Plugin Manager currently requires the full repository URL to install this fork. Paste the URL into the install field, then enable the plugin after installation. The package name `dsh-skin-whale-fantasy` identifies the installed plugin.
+
+`https://github.com/InitializeQwQ/dsh-skin-whale-fantasy`
+
+For CLI installation, use the profile that runs your DSH instance.
 
 ```bash
-dsh plugin --profile web add github:jiangwangyang/dsh-skin-whale-fantasy
-```
+# Desktop
+dsh plugin --profile desktop add github:InitializeQwQ/dsh-skin-whale-fantasy
 
-Or install the package `dsh-skin-whale-fantasy` from the dsh plugin manager.
+# Web
+dsh plugin --profile web add github:InitializeQwQ/dsh-skin-whale-fantasy
+```
 
 ## Usage
 
 There is no settings toggle: the skin applies as soon as the plugin is enabled.
 
-- **Turn off**: disable or remove the plugin (`dsh plugin --profile web remove dsh-skin-whale-fantasy`); the stylesheets, the stamp, the background layer (with its dimming veil) and the body transparency are all retracted, restoring the stock look exactly as it was
+- **Turn off**: disable or remove the plugin (for desktop, `dsh plugin --profile desktop remove dsh-skin-whale-fantasy`); the stylesheets, the stamp, the background layer (with its dimming veil) and the body transparency are all retracted, restoring the stock look exactly as it was
 - **Appearance setting**: this is a **dark-only skin** by the original author's design — it renders the same dark palette under both light and dark system schemes
 - **Mutually exclusive with the skin center** (`@linxin666/dsh-client-ui-skin-center`): both stamp `data-dsh-skin` and own the background layer — use one or the other
 

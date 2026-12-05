@@ -19,11 +19,28 @@
  * 逆序执行）。
  */
 import type { Context } from '@deepseek-ai/cordis'
-import { PATCHES_CSS, SCRIM, SKIN_CSS, VEIL, VIDEO_BASE64 } from './skin-assets.ts'
+import { PATCHES_CSS, SCRIM, SKIN_CSS, TRANSCRIPT_LAYOUT_CSS, VEIL, VIDEO_BASE64 } from './skin-assets.ts'
 
 const SKIN_ID = 'whale-fantasy'
 const LAYER_ATTR = 'data-dsh-skin-layer'
 const STYLE_ATTR = 'data-plugin'
+
+// The editor forwards its own wheel events. Keep scrolling over the rest of
+// the composer working after moving it outside the scrollport's visible box.
+function scrollFromComposer(event: WheelEvent): void {
+  if (event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0) return
+  const target = event.target
+  if (!(target instanceof Element) || target.closest('[data-input-scroll], [data-composer-overlay]')) return
+  const seat = target.closest('[data-composer-seat]')
+  if (!seat || getComputedStyle(seat).getPropertyValue('--whale-fantasy-composer-docked') !== '1') return
+  const scrollport = seat.parentElement
+  if (!scrollport?.hasAttribute('data-conversation-scroll')) return
+
+  const { deltaMode, deltaY } = event
+  if (deltaMode === WheelEvent.DOM_DELTA_PAGE) scrollport.scrollTop += deltaY * scrollport.clientHeight
+  else if (deltaMode === WheelEvent.DOM_DELTA_LINE) scrollport.scrollTop += deltaY * 16
+  else scrollport.scrollTop += deltaY
+}
 
 export function apply(ctx: Context): void {
   ctx.effect(() => {
@@ -42,9 +59,12 @@ export function apply(ctx: Context): void {
 
     const patchStyle = document.createElement('style')
     patchStyle.setAttribute(STYLE_ATTR, 'dsh-skin-whale-fantasy/patches')
-    patchStyle.textContent = PATCHES_CSS
+    patchStyle.textContent = PATCHES_CSS + '\n' + TRANSCRIPT_LAYOUT_CSS
     document.head.appendChild(patchStyle)
     onDispose(() => patchStyle.remove())
+
+    document.addEventListener('wheel', scrollFromComposer, { passive: true })
+    onDispose(() => document.removeEventListener('wheel', scrollFromComposer))
 
     // 3. 原子盖章。
     document.documentElement.setAttribute('data-dsh-skin', SKIN_ID)
