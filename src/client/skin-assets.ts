@@ -22,7 +22,9 @@ export const TRANSCRIPT_LAYOUT_CSS = `
 html[data-dsh-skin='whale-fantasy'] [data-conversation-content][data-content-phase='active']
   [data-conversation-scroll]:has(> [data-slot='conversation.session'] > * [data-chat-flow]):not(:has([data-conversation-composer-overlay])) {
   position: static;
-  margin-block-end: calc(var(--dsh-composer-height, 0px) + 1px);
+  /* The border clips the transcript while retaining the composer in the
+     scrollport bounds that Lexical checks when revealing the caret. */
+  border-block-end: calc(var(--dsh-composer-height, 0px) + 1px) solid transparent;
 
   & > [data-composer-seat] {
     /* The conversation body positions the seat outside the overflow clip.
