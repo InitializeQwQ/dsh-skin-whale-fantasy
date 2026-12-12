@@ -17,6 +17,12 @@ export const SCRIM = "linear-gradient(180deg, rgba(5,7,13,0) 0%, rgba(5,7,13,0) 
 export const VEIL = "rgba(5,7,13,0.5)"
 
 export const TRANSCRIPT_LAYOUT_CSS = `
+/* macOS can set the menu fill on body after the skin loads. Bind the
+   Todo, Goal and Queue surfaces to the skin palette at the dock instead. */
+html[data-dsh-skin='whale-fantasy'] [data-slot='conversation.input.dock'] {
+  --dsw-specific-menu: var(--dsw-alias-specific-menu);
+}
+
 /* Put the composer below the scrollport so the browser clips messages even
    during compositor scrolling. The host already measures the composer. */
 html[data-dsh-skin='whale-fantasy'] [data-conversation-content][data-content-phase='active']
