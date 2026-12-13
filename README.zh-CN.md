@@ -6,7 +6,7 @@
 
 [English](README.md) | 中文
 
-把 **鲸鱼娘 · 未至之境（Whale Girl · The Unreached）** 皮肤做成独立 DeepSeek Harness（dsh）插件：启用即应用，禁用即无残留还原。没有皮肤中心、没有设置项、没有皮肤列表——只有主题本身。
+**鲸鱼娘 · 未至之境（Whale Girl · The Unreached）** 是 DeepSeek Harness（DSH）的独立暗色主题。启用插件即可使用，禁用后恢复原来的外观。
 
 这个 [fork](https://github.com/InitializeQwQ/dsh-skin-whale-fantasy) 让聊天记录在输入框上沿停止显示，输入框仍能透出鲸鱼背景。基于[原独立插件](https://github.com/jiangwangyang/dsh-skin-whale-fantasy)。
 
@@ -14,17 +14,15 @@
 
 ## 特性
 
-- **完整的鲸鱼娘皮肤，独立运行**：原版 `skin.css`（L1 token 重映射，95 个 `--dsw-alias-*`）与 `patches.css`（L3 全息氛围层），按皮肤中心运行时相同的方式注入
-- **循环鲸鱼背景视频 + 全屏压暗层**：固定背景层（`z-index: -2`，`pointer-events: none`）承载 2.58 秒眨眼循环、0.5 不透明度的深夜蓝黑压暗层与 scrim 渐变，body 背景强制透明让画面透出——压暗层保证透明面板上的文字可读性
-- **皮肤中心契约盖章**：插件激活期间设置 `html[data-dsh-skin="whale-fantasy"]`，针对该标记编写的补丁（以及依赖该标记的其他插件）行为完全一致
-- **完全自包含，运行时零网络**：样式表与视频在构建期全部内联进 client bundle（视频为 base64，运行时转 blob URL）——无 CDN、无静态资源路由、无全局变量
-- **干净卸载**：一切挂在单个 `ctx.effect` 内，禁用插件即摘除全部 DOM 痕迹，body 背景原样恢复
+- 半透明深蓝面板搭配青色点缀，输入框和文件变更卡片下方仍能看到壁纸。
+- 背景循环播放 2.58 秒的眨眼动画，深色遮罩降低画面亮度，方便阅读文字。
+- 样式和视频随客户端打包，运行时无需联网加载皮肤资源。
 
 ## 安装
 
-本插件为纯浏览器侧呈现，无任何 Host 侧服务依赖。
+**DSH 兼容性**　插件声明的兼容范围为 `^0.3.0-rc.1`。目前仅在 DSH 桌面版 `0.3.0-rc.1` 上确认插件能正常启用，尚未实测 `0.3.0` 正式版。
 
-要求 dsh ≥ 0.1.7-rc.1。插件管理器目前需要用完整仓库地址安装此 fork。把下面的地址粘贴到安装输入框，安装后启用插件。包名 `dsh-skin-whale-fantasy` 用于识别已安装的插件。
+打开 **插件 → 添加插件**，粘贴下方完整仓库地址。安装完成后，启用 `dsh-skin-whale-fantasy`。
 
 `https://github.com/InitializeQwQ/dsh-skin-whale-fantasy`
 
@@ -40,39 +38,15 @@ dsh plugin --profile web add github:InitializeQwQ/dsh-skin-whale-fantasy
 
 ## 使用
 
-没有设置开关：插件启用即应用皮肤。
-
-- **关闭**：禁用或卸载插件（桌面版示例 `dsh plugin --profile desktop remove dsh-skin-whale-fantasy`），样式表、盖章、背景层（含压暗层）与 body 透明化全部撤除，默认外观原样恢复
-- **外观设置**：**暗色专用**皮肤（原作者设计）——系统在亮色模式下也渲染同一套暗色调色板
-- **与皮肤中心互斥**（`@linxin666/dsh-client-ui-skin-center`）：两者都会盖 `data-dsh-skin` 章并占用背景层，二选一使用
+- 即使系统处于亮色模式，主题也会使用暗色配色。
+- 本插件与皮肤中心（`@linxin666/dsh-client-ui-skin-center`）都会设置 `data-dsh-skin` 属性并控制壁纸，请只启用其中一个。
+- 在**插件**页禁用或卸载即可关闭主题。也可以使用 `dsh plugin --profile desktop remove dsh-skin-whale-fantasy` 从桌面版配置中卸载。
 
 ## 工作原理
 
-### 整体架构
+主题在浏览器端运行。[皮肤资源模块](src/client/skin-assets.ts) 以多行 CSS 字符串导出配色和布局规则，同时提供内嵌视频。[客户端](src/client/index.ts) 将样式加入 `document.head`，设置 `html[data-dsh-skin="whale-fantasy"]`，并将页面背景设为透明。视频、不透明度为 50% 的深蓝遮罩和渐变层放在同一个固定背景层中。
 
-皮肤为纯浏览器侧呈现：Host 半边是空实现（bundle 加载器要求每行都有 Node 半边），全部逻辑位于单个 client bundle 中：
-
-| 部分       | 位置 | 职责 |
-|------------|------|------|
-| Host 半边  | `src/index.ts` | 空实现（`apply()` 什么也不做） |
-| 客户端     | `src/client/index.ts` | 注入样式表、盖 `data-dsh-skin` 章、挂载背景层（视频 + 压暗层 + scrim 渐变），全部在单个 `ctx.effect` 内 |
-| 皮肤资产   | `src/client/skin-assets.ts` | `SKIN_CSS` / `PATCHES_CSS` / `VIDEO_BASE64` / `SCRIM` / `VEIL`，全部内联、随仓库分发；视频为上游 25.5 秒循环裁剪出的无缝 2.58 秒眨眼片段 |
-
-### 激活步骤
-
-一次激活、无切换、无设置——客户端完整复制皮肤中心运行时对这套皮肤做的事：
-
-1. 以 `<style>` 标签向 `document.head` 注入 `skin.css` 与 `patches.css`；
-2. 盖上 `html[data-dsh-skin="whale-fantasy"]` 标记——皮肤中心契约；
-3. 挂载固定背景层（`z-index: -2`，`pointer-events: none`），内置循环眨眼视频与 scrim 渐变——负 z 位于 html/body 背景之上、所有面板之下；
-4. 背景层内嵌全屏压暗层（位于 video 之后、scrim 之前），0.5 不透明度的深夜蓝黑纱均匀压暗画面、保证透明面板上的文字可读性——必须与 video 同处一个层叠上下文，否则视频被合成器提升为独立合成层后会浮到压暗层之上；
-5. 把 body 背景强制透明让画面透出（原值被记录，卸载时恢复）。
-
-### 门控与卸载
-
-- 皮肤全部视觉以 `html` 元素上的 `data-dsh-skin` 属性与注入的 `<style>` 标签为门：插件激活时存在，禁用即消失，无残留
-- 一切注册在单个 `ctx.effect` 内；卸载时 disposer 按注册逆序执行：移除样式表、移除盖章、暂停视频并回收 blob URL、移除背景层（含压暗层）、恢复 body 背景
-- 所有资产（CSS 与视频）均随客户端 bundle 分发，相对 `url()` 解析与网络访问都不是问题；代价是 client bundle 体积较大
+禁用插件时，`ctx.effect` 的清理函数会移除样式、主题属性、事件监听器和壁纸，释放视频 URL，并恢复之前的页面背景。
 
 ### 背景视频
 
@@ -105,7 +79,7 @@ pnpm build        # 打出 lib/index.js + lib/client.js（资产已随仓库分�
 └── src
     ├── index.ts          # Host 半边（空实现）
     └── client
-        ├── index.ts      # 客户端（样式 + 盖章 + 背景层）
+        ├── index.ts      # 客户端（样式、壁纸与清理逻辑）
         └── skin-assets.ts   # 皮肤资产（CSS + 视频，全部内联）
 ```
 
@@ -115,4 +89,4 @@ pnpm build        # 打出 lib/index.js + lib/client.js（资产已随仓库分�
 
 ## 许可
 
-[CC BY-NC-SA 4.0](./LICENSE)——本包装插件只负责把皮肤打包成可独立安装的形态，同样以该条款发布。
+本独立插件及其改编内容同样按 [CC BY-NC-SA 4.0](./LICENSE) 发布。

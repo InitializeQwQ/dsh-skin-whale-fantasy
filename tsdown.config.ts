@@ -25,7 +25,7 @@ const lib: UserConfig = {
   fixedExtension: false,
   dts: false,
   clean: false,
-  external: ['@deepseek-ai/cordis'],
+  deps: { neverBundle: ['@deepseek-ai/cordis'] },
 }
 
 const client: UserConfig = {

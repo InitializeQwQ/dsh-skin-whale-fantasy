@@ -1,22 +1,7 @@
 /**
  * 独立鲸鱼娘皮肤插件的浏览器半边。
  *
- * 应用方式与皮肤中心完全一致，只是剥掉了一切管理职能——启用插件皮肤
- * 即生效，禁用即恢复默认外观。一次激活、无切换、无设置：
- *
- *   1. skin.css（L1 token 重映射，95 个 --dsw-alias-*）以 <style> 标签注入；
- *   2. patches.css（L3 氛围层）以 <style> 标签注入；
- *   3. html[data-dsh-skin="whale-fantasy"]——皮肤中心契约盖章，保留它
- *      可让针对该标记编写的补丁（以及依赖该标记的其他插件）行为完全一致；
- *   4. 固定背景层（z-index:-2，pointer-events:none），承载循环眨眼视频
- *      及其 scrim 渐变；
- *   5. 背景层内嵌全屏压暗层（位于 video 之后、scrim 之前）：
- *      0.5 不透明度的深夜蓝黑纱均匀压暗画面，保证透明面板上的
- *      文字可读性（思路同 dsh-theme-blackhole 的整页黑纱）；
- *   6. body 背景强制透明，让负 z 层透出（原值被记录，卸载时恢复）。
- *
- * 一切挂在单个 ctx.effect 内，卸载插件时皮肤被完整拆除（disposer 按注册
- * 逆序执行）。
+ * 样式直接注入，不经过选择器重写。停用时按逆序移除背景、标记、监听器和样式。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { PATCHES_CSS, SCRIM, SKIN_CSS, TRANSCRIPT_LAYOUT_CSS, VEIL, VIDEO_BASE64 } from './skin-assets.ts'
@@ -33,8 +18,8 @@ function scrollFromComposer(event: WheelEvent): void {
   if (!(target instanceof Element) || target.closest('[data-input-scroll], [data-composer-overlay]')) return
   const seat = target.closest('[data-composer-seat]')
   if (!seat || getComputedStyle(seat).getPropertyValue('--whale-fantasy-composer-docked') !== '1') return
-  const scrollport = seat.parentElement
-  if (!scrollport?.hasAttribute('data-conversation-scroll')) return
+  const scrollport = seat.closest('[data-conversation-scroll]')
+  if (!scrollport) return
 
   const { deltaMode, deltaY } = event
   if (deltaMode === WheelEvent.DOM_DELTA_PAGE) scrollport.scrollTop += deltaY * scrollport.clientHeight
@@ -70,8 +55,7 @@ export function apply(ctx: Context): void {
     document.documentElement.setAttribute('data-dsh-skin', SKIN_ID)
     onDispose(() => document.documentElement.removeAttribute('data-dsh-skin'))
 
-    // 4. 背景媒体层（与皮肤中心的装饰层一致：负 z 位于 html/body 背景之上、
-    // 所有面板之下）。
+    // 4. 背景先从底层加载，随后由 ff-lift 调整到应用主体下方。
     const layer = document.createElement('div')
     layer.setAttribute(LAYER_ATTR, 'background')
     layer.setAttribute('aria-hidden', 'true')
