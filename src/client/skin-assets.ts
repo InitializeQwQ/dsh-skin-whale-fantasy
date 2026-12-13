@@ -688,10 +688,9 @@ body button[data-row-key]:hover {
   color: #39ffd1d9 !important;
 }
 
-/* 9 · 会话头部的两个标签页：当前页一条青色底线 */
+/* 选中标签沿用 DSH 的指示线，避免重复绘制。 */
 body [role='tab'][aria-selected='true'],
 body [role='tab'][data-active] {
-  box-shadow: inset 0 -2px 0 #39ffd1d9 !important;
   color: #e8f1fffa !important;
 }
 
@@ -815,7 +814,6 @@ body [data-shortcut-modal='settings'] [data-dsh-part='tabs'] [role='tab'] {
 body [data-shortcut-modal='settings'] [data-dsh-part='tabs'] [role='tab'][aria-selected='true'] {
   background-color: #3a7bff24 !important;
   color: #39ffd1f2 !important;
-  box-shadow: inset 0 -2px 0 #39ffd1d9;
 }
 
 body [data-dsh-part='usage-chart'] span:has(> span[style*='width']) {
@@ -958,7 +956,6 @@ body [data-dockkit-tab] {
 body [data-dockkit-tab][aria-selected='true'] {
   background-color: #3a7bff29 !important;
   color: #39ffd1f2 !important;
-  box-shadow: inset 0 -2px 0 #39ffd1b3;
 }
 body [data-dockkit-tab]:hover {
   color: #39ffd1eb !important;
