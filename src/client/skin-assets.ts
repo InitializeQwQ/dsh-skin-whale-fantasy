@@ -17,6 +17,24 @@ export const SCRIM = "linear-gradient(180deg, rgba(5,7,13,0) 0%, rgba(5,7,13,0) 
 export const VEIL = "rgba(5,7,13,0.5)"
 
 export const TRANSCRIPT_LAYOUT_CSS = `
+/* The Plugins header shrinks with the list until it reaches its compact
+   height. DSH exposes that height plus 8px of scroll clearance on the
+   scroller. Clip each section as it crosses this edge, leaving the wallpaper
+   and the sticky header itself untouched. */
+@supports (animation-timeline: view(block 1px 0px)) and (animation-range: exit-crossing 0% exit-crossing 100%) {
+  @keyframes whale-plugin-section-exit {
+    from { clip-path: inset(0 -32px 0); }
+    to { clip-path: inset(100% -32px 0); }
+  }
+
+  html[data-dsh-skin='whale-fantasy'] [data-natural]:has([data-plugin-header-part]) ~ :not([data-measuring]) {
+    animation: whale-plugin-section-exit linear forwards;
+    animation-duration: auto;
+    animation-timeline: view(block calc(var(--plugin-header-scroll-padding) - 8px) 0px);
+    animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+}
+
 /* macOS can set the menu fill on body after the skin loads. Bind the
    Todo, Goal and Queue surfaces to the skin palette at the dock instead. */
 html[data-dsh-skin='whale-fantasy'] [data-slot='conversation.input.dock'] {
