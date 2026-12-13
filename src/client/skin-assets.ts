@@ -17,21 +17,33 @@ export const SCRIM = "linear-gradient(180deg, rgba(5,7,13,0) 0%, rgba(5,7,13,0) 
 export const VEIL = "rgba(5,7,13,0.5)"
 
 export const TRANSCRIPT_LAYOUT_CSS = `
-/* The Plugins header shrinks with the list until it reaches its compact
-   height. DSH exposes that height plus 8px of scroll clearance on the
-   scroller. Clip each section as it crosses this edge, leaving the wallpaper
-   and the sticky header itself untouched. */
-@supports (animation-timeline: view(block 1px 0px)) and (animation-range: exit-crossing 0% exit-crossing 100%) {
-  @keyframes whale-plugin-section-exit {
-    from { clip-path: inset(0 -32px 0); }
-    to { clip-path: inset(100% -32px 0); }
-  }
+/* Clip the plugin list at the scrollport even during compositor scrolling.
+   The host publishes compact height plus 8px of focus clearance. */
+html[data-dsh-skin='whale-fantasy'] :has(> [style*='--plugin-header-scroll-padding'] > [data-natural]) {
+  position: relative;
+  /* Match the bar's content width for the host's narrow-window queries. */
+  container: plugin-page-bar / inline-size;
 
-  html[data-dsh-skin='whale-fantasy'] [data-natural]:has([data-plugin-header-part]) ~ :not([data-measuring]) {
-    animation: whale-plugin-section-exit linear forwards;
-    animation-duration: auto;
-    animation-timeline: view(block calc(var(--plugin-header-scroll-padding) - 8px) 0px);
-    animation-range: exit-crossing 0% exit-crossing 100%;
+  & > [style*='--plugin-header-scroll-padding'] {
+    --whale-header-height: calc(var(--plugin-header-scroll-padding) - 8px);
+    position: static;
+    border-top: var(--whale-header-height) solid transparent;
+    scroll-padding-top: 8px;
+
+    /* Keep the bar's resting footprint minus the reserved space. Only the
+       live header escapes the clip. The measurement copy keeps its container. */
+    & > [data-natural] {
+      position: static;
+      container: none;
+      margin-top: calc(-1 * var(--whale-header-height));
+
+      & > header {
+        position: absolute;
+        inset: 0 var(--plugin-page-inset) auto;
+        margin-inline: auto;
+        width: auto;
+      }
+    }
   }
 }
 
